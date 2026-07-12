@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para ti, mi amor ❤️</title>
+    
+    <!-- Tipografías Premium desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLES Y CONFIGURACIÓN BASE
+           ========================================================================== */
+        :root {
+            /* Paleta de colores suave y romántica */
+            --color-white: #ffffff;
+            --color-cream: #fffaf4;
+            --color-beige: #f5ece5;
+            --color-pink: #fde8e9;
+            --color-lavender: #f0e6fa;
+            --color-gray: #fcfcfc;
+            
+            /* Colores del texto */
+            --text-main: #4a3f3b;
+            --text-muted: #8b7d77;
+            --text-light: #ffffff;
+
+            /* Colores del sobre (Tonalidades beige/crema con profundidad) */
+            --env-back: #e3ccbc;
+            --env-front-left: #ebd6c6;
+            --env-front-right: #e6d0bf;
+            --env-front-bottom: #dfc7b6;
+            --env-flap: #d9beab;
+            --env-flap-inside: #cba891;
+
+            /* Sombras y transiciones */
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --transition-smooth: 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Previene scroll no deseado */
+            background-color: var(--color-gray);
+            color: var(--text-main);
+        }
+
+        /* ==========================================================================
+           2. FONDOS Y PARALLAX
+           ========================================================================== */
+        .background-container {
+            position: absolute;
+            top: -2%; 
+            left: -2%;
+            width: 104%; /* Ligeramente más grande para el efecto parallax */
+            height: 104%;
+            z-index: 1;
+            /* AQUÍ ESTÁ LA URL QUE PODRÁS CAMBIAR POR LA DE IMGUR */
+            background-image: url("https://imgur.com/UXt9dnU.png");
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Overlay oscuro semitransparente con blur ligero para mejorar la lectura */
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 25, 25, 0.4) 0%, rgba(15, 10, 10, 0.6) 100%);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 2;
+        }
+
+        /* ==========================================================================
+           3. EFECTOS AMBIENTALES (Corazones, Partículas)
+           ========================================================================== */
+        .ambient-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none; /* No interfieren con los clicks */
+        }
+
+        .particle, .heart {
+            position: absolute;
+            bottom: -10%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .particle {
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+            animation: floatUpParticle linear forwards;
+        }
+
+        .heart {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+            animation: floatUpHeart linear forwards;
+        }
+
+        @keyframes floatUpParticle {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        @keyframes floatUpHeart {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-110vh) scale(1.2) rotate(45deg); opacity: 0; }
+        }
+
+        /* ==========================================================================
+           4. UI PRINCIPAL Y CONTENEDORES
+           ========================================================================== */
+        .app-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           5. ESCENA INICIAL: EL SOBRE (Diseño 3D Puro CSS)
+           ========================================================================== */
+        .scene-envelope {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease, transform 0.8s ease;
+            width: 100%;
+        }
+
+        .scene-envelope.hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9) translateY(-20px);
+            pointer-events: none;
+        }
+
+        /* Movimiento de respiración ambiental para el sobre */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            cursor: pointer;
+            animation: breathing 4s ease-in-out infinite alternate;
+            perspective: 1200px;
+            margin-bottom: 40px;
+        }
+
+        @keyframes breathing {
+            0% { transform: translateY(0px); filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15)); }
+            100% { transform: translateY(-8px); filter: drop-shadow(0 25px 35px rgba(0,0,0,0.25)); }
+        }
+
+        /* Interacción Hover */
+        .envelope-wrapper:hover {
+            animation-play-state: paused;
+            transform: scale(1.03) translateY(-5px) !important;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+            transition: transform 0.4s ease, filter 0.4s ease;
+        }
+
+        /* Estructura del Sobre usando CSS Borders */
+        .env-back {
+            position: absolute;
+            inset: 0;
+            background: var(--env-back);
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .env-letter-prop {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            right: 10px;
+            bottom: 5px;
+            background: var(--color-cream);
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Las solapas frontales formadas con bordes */
+        .env-front {
+            position: absolute;
+            inset: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid var(--env-front-left);
+            border-right: 160px solid var(--env-front-right);
+            border-bottom: 110px solid var(--env-front-bottom);
+            border-top: 110px solid transparent;
+            z-index: 3;
+            border-radius: 0 0 4px 4px;
+            pointer-events: none;
+        }
+
+        /* Tapa del sobre */
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 115px solid var(--env-flap);
+            transform-origin: top;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.05));
+        }
+
+        /* Animaciones al abrir */
+        .envelope-wrapper.is-opening .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1; /* Pasa detrás de la carta */
+        }
+
+        .envelope-wrapper.is-opening .env-letter-prop {
+            transform: translateY(-120px);
+            transition-delay: 0.4s;
+        }
+
+        /* Texto inicial */
+        .initial-instruction {
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            text-align: center;
+            opacity: 0.9;
+            transition: opacity 0.5s ease;
+        }
+
+        /* ==========================================================================
+           6. ESCENA PRINCIPAL: LA CARTA (Glassmorphism & Elegancia)
+           ========================================================================== */
+        .scene-reading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.25, 1, 0.5, 1), visibility 1s;
+        }
+
+        .scene-reading.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .letter-card {
+            background: rgba(255, 250, 244, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 3.5rem 2.5rem;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: var(--shadow-glass), 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            /* Textura muy sutil */
+            background-image: radial-gradient(rgba(0,0,0,0.01) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        .letter-content {
+            font-family: 'Montserrat', serif;
+            font-size: 1.35rem;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--text-main);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .letter-content.fade-out {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.98);
+        }
+        
+        .letter-content.fade-in {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Botón Premium */
+        .btn-next {
+            margin-top: 2.5rem;
+            padding: 14px 32px;
+            background: transparent;
+            border: 1px solid rgba(74, 63, 59, 0.3);
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .btn-next:hover, .btn-next:focus-visible {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(74, 63, 59, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn-next:active {
+            transform: translateY(0);
+        }
+
+        /* Contador discreto */
+        .counter-ui {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 0.5px;
+            font-weight: 300;
+        }
+
+        /* ==========================================================================
+           7. MEDIA QUERIES (Responsividad perfecta)
+           ========================================================================== */
+        @media (max-width: 480px) {
+            .envelope-wrapper { width: 280px; height: 190px; }
+            .env-front {
+                border-left-width: 140px; border-right-width: 140px;
+                border-bottom-width: 95px; border-top-width: 95px;
+            }
+            .env-flap {
+                border-left-width: 140px; border-right-width: 140px;
+                border-top-width: 100px;
+            }
+            .letter-card { padding: 2.5rem 1.5rem; }
+            .letter-content { font-size: 1.15rem; }
+        }
+        
+        @media (min-height: 800px) {
+            .counter-ui { bottom: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. FONDOS -->
+    <div class="background-container" id="bg-parallax"></div>
+    <div class="background-overlay"></div>
+
+    <!-- 2. EFECTOS AMBIENTALES -->
+    <div class="ambient-effects" id="effects-layer"></div>
+
+    <!-- 3. APLICACIÓN PRINCIPAL -->
+    <main class="app-wrapper">
+
+        <!-- Escena 1: El Sobre -->
+        <section class="scene-envelope" id="scene-envelope" aria-label="Pantalla inicial con un sobre">
+            <div class="envelope-wrapper" id="btn-envelope" tabindex="0" role="button" aria-label="Abrir carta">
+                <div class="env-back"></div>
+                <div class="env-letter-prop"></div>
+                <div class="env-front"></div>
+                <div class="env-flap"></div>
+            </div>
+            <p class="initial-instruction">Presiona el sobre cuando necesites un abrazo en forma de palabras ❤️</p>
+        </section>
+
+        <!-- Escena 2: La Carta de Lectura -->
+        <section class="scene-reading" id="scene-reading" aria-label="Carta abierta con mensaje">
+            <article class="letter-card">
+                <div class="letter-content fade-in" id="message-display" aria-live="polite">
+                    <!-- El mensaje se insertará aquí vía JS -->
+                </div>
+                <button class="btn-next" id="btn-next" aria-label="Mostrar otro mensaje">
+                    Abrir otra carta ❤️
+                </button>
+            </article>
+            <div class="counter-ui" id="counter-display">
+                Cartas abiertas: 0 ❤️
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         JAVASCRIPT (Lógica, Estado, Animaciones)
+         ========================================================================== -->
+    <script>
+        /**
+         * ARRAY DE MENSAJES
+         * Contiene los mensajes altamente románticos, elegantes y tiernos.
+         * Solo debes añadir elementos a este array si deseas ampliarlo.
+         */
+        const mensajes = [
+            "Eres la casualidad más bonita que me ha sucedido.",
+            "Cada vez que sonríes, mi mundo entero se ilumina.",
+            "En tus abrazos encuentro la paz que tanto buscaba.",
+            "Mi lugar favorito en el mundo es a tu lado.",
+            "No importa el día, verte lo convierte en el mejor de todos.",
+            "Te admiro, te respeto y te amo más de lo que las palabras pueden expresar.",
+            "Eres mi refugio, mi tranquilidad y mi mayor inspiración.",
+            "Gracias por ser exactamente como eres. Eres perfecta para mí.",
+            "Si volviera a nacer, te buscaría en cada vida.",
+            "Contigo, hasta el silencio es hermoso y reconfortante.",
+            "Cada detalle tuyo me enamora un poco más cada día.",
+            "Eres el sueño del que nunca quiero despertar.",
+            "Tu voz es la melodía que calma cualquier tormenta en mí.",
+            "Me haces querer ser una mejor persona cada día.",
+            "Amo la forma en que ves el mundo, y amo compartirlo contigo.",
+            "No hay distancia ni tiempo que pueda disminuir lo que siento por ti.",
+            "Eres mi pensamiento favorito de la mañana y de la noche.",
+            "Tienes la magia de hacer especial lo cotidiano.",
+            "Mi corazón te eligió a ti, y es la mejor decisión que ha tomado.",
+            "Te amo, hoy, mañana y todos los días de mi vida.",
+            "No sé cómo explicarlo, pero desde que llegaste a mi vida todo tiene un significado diferente. Contigo aprendí que el amor no se trata solo de decir TE AMO, sino de demostrarlo con cada detalle, cada abrazo y cada momento compartido. Gracias por hacer de mi vida un lugar mucho más feliz.",
+            "Hay personas que llegan para quedarse en el corazón, y tú eres una de ellas. No importa cuánto pase el tiempo, siempre encontraré una nueva razón para admirarte, para sonreír contigo y para agradecer que el destino nos haya unido.",
+            "Si algún día dudas de lo importante que eres para mí, recuerda que eres la primera persona en quien pienso cuando tengo una buena noticia y también la primera a quien quiero abrazar cuando las cosas no salen bien. Eres mi lugar seguro.",
+            "Me enamoré de tu sonrisa, pero me quedé por tu forma de ser. Cada día descubro algo nuevo de ti que hace que mi corazón te quiera un poco más. No cambiaría lo que tenemos por nada en el mundo.",
+            "No necesito grandes lujos ni lugares extraordinarios para ser feliz. Mientras pueda caminar a tu lado, escuchar tu voz y tomar tu mano, sentiré que tengo todo lo que realmente necesito.",
+            "A veces pienso que la vida fue muy generosa conmigo al cruzar nuestros caminos. Entre millones de personas, tuve la fortuna de encontrar a alguien tan especial como tú, y eso es algo que jamás dejaré de agradecer.",
+            "Quiero ser la persona que celebre tus triunfos, que te anime cuando las cosas se compliquen y que nunca deje de recordarte lo increíble que eres. Porque amarte también significa estar contigo en cada etapa de tu vida.",
+            "Tal vez no sea perfecto y cometa errores, pero hay algo de lo que nunca tendrás que dudar: del amor inmenso que siento por ti. Ese amor crece cada día y me inspira a ser una mejor persona.",
+            "Cuando estoy contigo, el tiempo parece pasar demasiado rápido. Cada conversación, cada risa y cada instante a tu lado se convierten en recuerdos que quiero guardar para siempre.",
+            "Dicen que el hogar no es un lugar, sino una persona. Si eso es cierto, entonces mi hogar está donde estés tú, porque contigo encuentro paz, alegría y una felicidad que nunca antes había conocido.",
+            "Eres la prueba de que las mejores cosas llegan cuando menos las esperamos. Nunca imaginé que alguien pudiera cambiar mi vida de una forma tan bonita, pero llegaste tú y todo cobró un nuevo sentido.",
+            "Gracias por creer en mí incluso cuando yo mismo dudo. Tu apoyo, tu cariño y tu forma de mirarme me recuerdan que siempre vale la pena seguir adelante mientras estemos juntos.",
+            "Mi mayor deseo no es tener una vida perfecta, sino una vida donde podamos seguir creciendo juntos, apoyándonos en los buenos y malos momentos, y construyendo recuerdos que nos hagan sonreír durante muchos años.",
+            "Hay miles de personas en el mundo, pero ninguna tiene la capacidad de hacerme sentir lo que tú haces con una simple sonrisa. Esa es una de las razones por las que cada día me enamoro un poco más de ti.",
+            "No prometo que nunca habrá dificultades, pero sí prometo que jamás dejaré de luchar por nosotros. Porque lo que tenemos vale demasiado como para rendirse fácilmente.",
+            "Cada vez que pienso en el futuro, inevitablemente apareces tú. No porque tenga todas las respuestas, sino porque sé que cualquier camino será más bonito si puedo recorrerlo a tu lado.",
+            "Tu amor ha llenado espacios de mi vida que ni siquiera sabía que estaban vacíos. Contigo descubrí una tranquilidad que solo se siente cuando estás con la persona correcta.",
+            "Me gusta imaginar todas las historias que aún nos faltan por vivir. Sé que habrá días fáciles y otros difíciles, pero también sé que mientras estemos juntos podremos superar cualquier obstáculo.",
+            "Si pudiera darte un regalo que durara para siempre, te daría la certeza de que siempre habrá alguien dispuesto a cuidarte, escucharte y amarte con todo su corazón. Ese alguien quiero ser yo.",
+            "No sé qué nos depare el mañana, pero sí sé lo que siento hoy. Y hoy puedo decir con total seguridad que eres una de las personas más importantes de mi vida y que mi corazón siempre encontrará una razón más para seguir amándote.",
+            "No importa cuántas ecuaciones resuelva en mi vida, María Paz; siempre habrá una incógnita que jamás dejaré de admirar: cómo logras hacer que mi universo tenga sentido con solo existir.",
+            "Mi flaca, si el universo se expande un poco más cada segundo, entonces mi amor por ti decidió imitarlo hace mucho tiempo. Cada día ocupa un espacio más grande dentro de mi corazón.",
+            "María Paz, la gravedad mantiene unidas a las galaxias, pero hay una fuerza mucho más poderosa que aún no aparece en ningún libro de física: la que me atrae inevitablemente hacia ti.",
+            "Si algún físico descubriera una teoría capaz de explicarlo todo, estoy seguro de que todavía le faltaría resolver el misterio más hermoso de todos: por qué una sola sonrisa tuya puede cambiar por completo mi día.",
+            "Mi susurradora, algunos dicen que el tiempo es la cuarta dimensión. Yo creo que existe una quinta, y aparece cada vez que estoy contigo, porque los minutos dejan de comportarse como el resto del universo.",
+            "Si pudiera viajar por el espacio-tiempo, no cambiaría ningún momento de mi vida. Solo volvería una y otra vez al instante en que nuestros caminos se cruzaron por primera vez, para enamorarme de ti infinitas veces.",
+            "María Paz, las estrellas brillan porque transforman su energía en luz. Tú haces algo mucho más extraordinario: transformas mis miedos en tranquilidad y mis días comunes en recuerdos inolvidables.",
+            "Mi flaca, el universo está lleno de miles de millones de galaxias, pero entre toda esa inmensidad, mi lugar favorito sigue siendo ese pequeño espacio donde puedo tomar tu mano y sentir que estoy en casa.",
+            "Mi susurradora, si cada latido de mi corazón fuera una partícula, todas tendrían la misma dirección: encontrarte, abrazarte y recordarte cuánto te amo.",
+            "Los físicos buscan una teoría que unifique todas las fuerzas fundamentales. Yo ya encontré la mía, María Paz: tu amor, porque es la única fuerza capaz de mantener unido todo lo bueno que hay en mí."
+        ];
+        function mezclarArray(array) {
+        const copia = [...array];
+        for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+        }
+
+        let mensajesAleatorios = mezclarArray(mensajes);
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        const AppState = {
+            mensajesNoMostrados: [],
+            totalAbiertas: 0,
+            ultimoMensaje: "",
+            sobreAbierto: false
+        };
+
+        // CONSTANTES DE LOCALSTORAGE
+        const STORAGE_KEY = "refugio_emocional_estado";
+
+        // REFERENCIAS AL DOM
+        const DOM = {
+            sceneEnvelope: document.getElementById('scene-envelope'),
+            sceneReading: document.getElementById('scene-reading'),
+            envelopeBtn: document.getElementById('btn-envelope'),
+            msgDisplay: document.getElementById('message-display'),
+            nextBtn: document.getElementById('btn-next'),
+            counterDisplay: document.getElementById('counter-display'),
+            bgParallax: document.getElementById('bg-parallax'),
+            effectsLayer: document.getElementById('effects-layer')
+        };
+
+        /**
+         * Inicializa la aplicación
+         */
+        function init() {
+            cargarEstado();
+            
+            // Llenar la lista de mensajes si está vacía
+            if (AppState.mensajesNoMostrados.length === 0) {
+                reiniciarMensajes();
+            }
+
+            // Si el estado indica que el sobre ya estaba abierto, vamos directo a la carta
+            if (AppState.sobreAbierto && AppState.ultimoMensaje !== "") {
+                DOM.sceneEnvelope.style.display = 'none'; // Saltar animación
+                DOM.msgDisplay.textContent = AppState.ultimoMensaje;
+                DOM.sceneReading.classList.add('active');
+            } else {
+                DOM.sceneEnvelope.classList.remove('hidden');
+            }
+
+            actualizarContador();
+            configurarEventos();
+            iniciarEfectosAmbientales();
+        }
+
+        /**
+         * Configura los Listeners de eventos
+         */
+        function configurarEventos() {
+            // Click en el sobre
+            DOM.envelopeBtn.addEventListener('click', abrirSobre);
+            // Soporte para teclado (Accesibilidad)
+            DOM.envelopeBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') abrirSobre();
+            });
+
+            // Click en el botón de siguiente
+            DOM.nextBtn.addEventListener('click', animarCambioMensaje);
+            
+            // Efecto Parallax en escritorio
+            document.addEventListener('mousemove', manejarParallax);
+        }
+
+        /**
+         * abrirSobre()
+         * Coordina la secuencia de animación de apertura
+         */
+        function abrirSobre() {
+            if (AppState.sobreAbierto) return;
+
+            // 1. Animación CSS del sobre
+            DOM.envelopeBtn.classList.add('is-opening');
+            
+            // 2. Transición a la escena de lectura después de la animación del sobre
+            setTimeout(() => {
+                DOM.sceneEnvelope.classList.add('hidden');
+                mostrarCarta(true);
+            }, 1200); // 1.2s para dejar que el sobre se abra y la hoja suba
+        }
+
+        /**
+         * mostrarCarta(esPrimeraVez)
+         * Muestra la interfaz de lectura y obtiene el primer mensaje
+         */
+        function mostrarCarta(esPrimeraVez = false) {
+            if (esPrimeraVez) {
+                // Pequeño delay para que el crossfade sea elegante
+                setTimeout(() => {
+                    DOM.sceneReading.classList.add('active');
+                    obtenerMensajeAleatorio();
+                    
+                    AppState.sobreAbierto = true;
+                    guardarEstado();
+                }, 300);
+            }
+        }
+
+        /**
+         * obtenerMensajeAleatorio()
+         * Extrae un mensaje sin repetir y gestiona la lógica del estado
+         */
+        function obtenerMensajeAleatorio() {
+            if (AppState.mensajesNoMostrados.length === 0) {
+                reiniciarMensajes();
+            }
+
+            // Selección aleatoria eficiente
+            const indiceAleatorio = Math.floor(Math.random() * AppState.mensajesNoMostrados.length);
+            const mensajeSeleccionado = AppState.mensajesNoMostrados.splice(indiceAleatorio, 1)[0];
+
+            AppState.ultimoMensaje = mensajeSeleccionado;
+            AppState.totalAbiertas++;
+            
+            // Insertar texto
+            DOM.msgDisplay.textContent = mensajeSeleccionado;
+            
+            actualizarContador();
+            guardarEstado();
+            
+            // Efectos extras al abrir
+            generarDestelloParticulas();
+        }
+
+        /**
+         * animarCambioMensaje()
+         * Realiza un Fade Out, cambia el mensaje, y hace Fade In
+         */
+        function animarCambioMensaje() {
+            // Deshabilitar botón durante la animación para evitar clicks múltiples
+            DOM.nextBtn.style.pointerEvents = 'none';
+            
+            // Fade Out
+            DOM.msgDisplay.classList.remove('fade-in');
+            DOM.msgDisplay.classList.add('fade-out');
+
+            setTimeout(() => {
+                // Cambiar el texto internamente
+                obtenerMensajeAleatorio();
+                
+                // Fade In
+                DOM.msgDisplay.classList.remove('fade-out');
+                DOM.msgDisplay.classList.add('fade-in');
+                
+                DOM.nextBtn.style.pointerEvents = 'auto';
+            }, 600); // Tiempo del fade-out en CSS
+        }
+
+        /**
+         * reiniciarMensajes()
+         * Vuelve a llenar el array disponible clonando el original
+         */
+        function reiniciarMensajes() {
+            AppState.mensajesNoMostrados = [...mensajes];
+        }
+
+        /**
+         * guardarEstado()
+         * Persiste en localStorage
+         */
+        function guardarEstado() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState));
+            } catch (e) {
+                console.warn("No se pudo acceder a localStorage", e);
+            }
+        }
+
+        /**
+         * cargarEstado()
+         * Recupera desde localStorage
+         */
+        function cargarEstado() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    AppState.mensajesNoMostrados = parsed.mensajesNoMostrados || [];
+                    AppState.totalAbiertas = parsed.totalAbiertas || 0;
+                    AppState.ultimoMensaje = parsed.ultimoMensaje || "";
+                    AppState.sobreAbierto = parsed.sobreAbierto || false;
+                }
+            } catch (e) {
+                console.warn("No se pudo cargar localStorage", e);
+            }
+        }
+
+        /**
+         * actualizarContador()
+         * Refleja el estado en la UI
+         */
+        function actualizarContador() {
+            DOM.counterDisplay.textContent = `Cartas abiertas: ${AppState.totalAbiertas} ❤️`;
+        }
+
+        /**
+         * manejarParallax(e)
+         * Movimiento muy sutil del fondo basado en el cursor
+         */
+        function manejarParallax(e) {
+            // Solo en dispositivos con puntero y para no afectar rendimiento móvil
+            if (window.innerWidth < 768) return; 
+            
+            const x = (window.innerWidth - e.pageX * 2) / 100;
+            const y = (window.innerHeight - e.pageY * 2) / 100;
+            
+            // requestAnimationFrame para mayor fluidez y evitar reflows pesados
+            requestAnimationFrame(() => {
+                DOM.bgParallax.style.transform = `translateX(${x}px) translateY(${y}px) scale(1.03)`;
+            });
+        }
+
+        /**
+         * iniciarEfectosAmbientales()
+         * Inicia los intervalos de partículas y corazones
+         */
+        function iniciarEfectosAmbientales() {
+            setInterval(crearParticulas, 2500);
+            setInterval(crearCorazones, 4000);
+        }
+
+        /**
+         * crearParticulas()
+         * Añade pequeñas luces ascendentes al fondo
+         */
+        function crearParticulas() {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            // Propiedades aleatorias
+            const size = Math.random() * 4 + 2; // 2px a 6px
+            const left = Math.random() * 100; // 0% a 100%
+            const duration = Math.random() * 5 + 8; // 8s a 13s
+            
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${left}%`;
+            particle.style.animationDuration = `${duration}s`;
+            
+            DOM.effectsLayer.appendChild(particle);
+            
+            // Limpieza para evitar consumo de memoria
+            setTimeout(() => { particle.remove(); }, duration * 1000);
+        }
+
+        /**
+         * crearCorazones()
+         * Añade corazones flotantes sutiles
+         */
+        function crearCorazones() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            
+            const left = Math.random() * 100;
+            const duration = Math.random() * 6 + 10; // 10s a 16s
+            const scale = Math.random() * 0.5 + 0.5; // 0.5 a 1
+            
+            heart.style.left = `${left}%`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.transform = `scale(${scale})`;
+            
+            DOM.effectsLayer.appendChild(heart);
+            
+            setTimeout(() => { heart.remove(); }, duration * 1000);
+        }
+
+        /**
+         * generarDestelloParticulas()
+         * Pequeño burst de partículas al abrir una nueva carta
+         */
+        function generarDestelloParticulas() {
+            for(let i=0; i<5; i++) {
+                setTimeout(crearParticulas, i * 200);
+            }
+        }
+
+        // Arrancar la magia cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
